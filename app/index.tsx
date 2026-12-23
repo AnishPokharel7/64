@@ -18,14 +18,19 @@ export default function SplashScreenPage() {
   const user = useAuthStore((s) => s.user);
 
   useEffect(() => {
-    if (isInitialized) {
-      SplashScreen.hideAsync();
+    if (!isInitialized) return;
+
+    // Give the navigator a tick to fully mount before replacing
+    const timer = setTimeout(() => {
+      SplashScreen.hideAsync().catch(() => {});
       if (isAuthenticated && user) {
         router.replace(getHomeRouteForRole(user.role) as never);
       } else {
-        router.replace('/(auth)/welcome');
+        router.replace('/(auth)/welcome' as never);
       }
-    }
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, [isInitialized, isAuthenticated, user]);
 
   return (

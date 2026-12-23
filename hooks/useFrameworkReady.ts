@@ -8,6 +8,9 @@ declare global {
 
 export function useFrameworkReady() {
   useEffect(() => {
-    window.frameworkReady?.();
+    // window is not defined in React Native / Expo Go — guard it safely
+    if (typeof window !== 'undefined') {
+      window.frameworkReady?.();
+    }
   });
 }

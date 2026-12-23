@@ -38,6 +38,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   initialize: async () => {
+    // Safety net: if Supabase hangs (network issues, SecureStore timeout in Expo Go),
+    // force isInitialized after 2 seconds so the app never stays frozen on splash.
+    const timeout = setTimeout(() => {
+      const state = useAuthStore.getState();
+      if (!state.isInitialized) {
+        console.warn('[auth] initialize timeout — forcing isInitialized=true');
+        set({ isInitialized: true });
+      }
+    }, 2000);
+
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       if (sessionData.session) {
@@ -50,9 +60,14 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
         return;
       }
-    } catch {
-      // session check failed — continue as logged out
+    } catch (err) {
+      console.warn('[auth] initialize error:', err);
+    } finally {
+      clearTimeout(timeout);
+      // Always ensure isInitialized is set even if an early return was hit
+      if (!useAuthStore.getState().isInitialized) {
+        set({ isInitialized: true });
+      }
     }
-    set({ isInitialized: true });
   },
 }));

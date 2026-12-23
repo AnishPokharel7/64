@@ -6,8 +6,8 @@ function asRecordArray(value: unknown): Record<string, unknown>[] {
 }
 
 function mapCombo(data: Record<string, unknown>): ComboSet {
-  const items = asRecordArray(data.combo_items);
-  const options = asRecordArray(data.combo_options);
+  const items = asRecordArray(data.combo_set_items);
+  const options = asRecordArray(data.combo_set_options);
   return {
     id: data.id as string,
     name: data.name as string,
@@ -30,7 +30,7 @@ function mapCombo(data: Record<string, unknown>): ComboSet {
   };
 }
 
-const comboSelection = '*, combo_items(*), combo_options(*)';
+const comboSelection = '*, combo_set_items(*), combo_set_options(*)';
 
 export const comboService = {
   async getComboSets(): Promise<ComboSet[]> {

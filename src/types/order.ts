@@ -88,6 +88,7 @@ export type Order = {
   estimatedDeliveryMinutes: number;
   address?: OrderAddress;
   driver?: OrderDriver;
+  otpCode?: string;
   statusHistory?: OrderStatusHistoryEntry[];
   placedAt: string;
   confirmedAt?: string;
